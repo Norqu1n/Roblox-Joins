@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Join on Roblox</title>
+<a id="join">Open Roblox to join</a>
+<script>
+  const id = new URLSearchParams(location.search).get("userId");
+  if (/^\d+$/.test(id)) {
+    const link = "roblox://userId=" + id;
+    document.getElementById("join").href = link;
+    location.href = link;
+  }
+</script>
