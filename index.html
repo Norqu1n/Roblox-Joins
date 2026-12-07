@@ -1,12 +1,73 @@
 <!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<title>Join on Roblox</title>
-<a id="join">Open Roblox to join</a>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joining on Roblox</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    background: #3b2fb8; color: #fff; text-align: center;
+    font-family: Fredoka, system-ui, sans-serif;
+  }
+  main { width: 100%; max-width: 420px; }
+  #avatar {
+    width: 180px; height: 180px; border-radius: 50%;
+    background: #ffd447; border: 8px solid #ffd447;
+    box-shadow: 0 12px 0 #241b7a; margin-bottom: 36px;
+    animation: hop .7s ease-out;
+  }
+  @keyframes hop { 0% { transform: translateY(40px) scale(.7); } 65% { transform: translateY(-12px); } }
+  h1 { font-size: 2rem; font-weight: 600; overflow-wrap: anywhere; }
+  p { font-size: 1.15rem; margin: 10px 0 32px; color: #d9d5ff; }
+  a {
+    display: block; padding: 16px; border-radius: 16px;
+    background: #ffd447; color: #1d155f; text-decoration: none;
+    font-size: 1.25rem; font-weight: 600; box-shadow: 0 6px 0 #b88f0a;
+  }
+  a:active { transform: translateY(4px); box-shadow: 0 2px 0 #b88f0a; }
+  a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  small { display: block; margin-top: 24px; color: #d9d5ff; }
+  [hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { #avatar { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <img id="avatar" alt="" hidden>
+  <h1 id="title">Player not found</h1>
+  <p id="message">Use the Join Game button in Discord.</p>
+  <a id="join" hidden>Open Roblox</a>
+  <small id="help" hidden>If Roblox didn't open, press the button above.</small>
+</main>
 <script>
-  const id = new URLSearchParams(location.search).get("userId");
+  const params = new URLSearchParams(location.search);
+  const id = params.get("userId");
+  const name = (params.get("name") || "this player").slice(0, 40);
+  const avatar = params.get("avatar") || "";
+  const $ = (x) => document.getElementById(x);
+
   if (/^\d+$/.test(id)) {
+    $("title").textContent = "You're joining " + name;
+    $("message").textContent = "Enjoy your game!";
+
+    // Only show pictures that come from Roblox's image server
+    try {
+      const u = new URL(avatar);
+      if (u.protocol === "https:" && u.hostname.endsWith(".rbxcdn.com")) {
+        $("avatar").src = u.href;
+        $("avatar").alt = name + "'s avatar";
+        $("avatar").hidden = false;
+      }
+    } catch (e) {}
+
     const link = "roblox://userId=" + id;
-    document.getElementById("join").href = link;
-    location.href = link;
+    $("join").href = link;
+    $("join").hidden = $("help").hidden = false;
+    setTimeout(() => { location.href = link; }, 800);
   }
 </script>
+</body>
+</html>
